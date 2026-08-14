@@ -1,0 +1,21 @@
+Data Dictionary
+id: unique id from ikea. Some ids have an s in front. Others are purely numeric. 
+name: Ikea product name
+type: product sub-category
+top: product category
+sub: same as type
+price; product price in US dollars
+url: URL to ikea product 
+manuals: number of manuals associated with the product
+manual_ids: IDs of manuals associated with the product 
+manual_url: Present if manuals == 1, URL to the manual PDF 
+analyzed: unsure, but it seems the same as "manuals" field
+pages: number of total pages in all the manuals
+steps: number of steps in the main manual
+kinds: part kinds. Unsure what this really means. 
+parts: number of parts in the product (unsure if this includes components needed for assembly)
+score: Complexity score, steps x total parts 
+est_min: Time estimation in minutes, "complexity" x empirical factor (based on self-reported build times)
+ease:  average ease-of-assembly rating (1–5, higher = easier) left by reviewers on ikea.com
+ease_n: number of ease ratings
+ease_est: If True,  "ease" ratings are averaged across combo products. Combo products are the components of an assembly. 

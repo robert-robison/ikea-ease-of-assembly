@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IKEA ease explanation</title>
+  <style>
+    :root {
+      --navy: #003399;
+      --ink: #111;
+      --muted: #5c5c5c;
+      --line: #e2e2e2;
+      --bg: #f6f6f4;
+      --card: #fff;
+      --pos: #0d7a4f;
+      --pos-bg: #d8efe4;
+      --neg: #b42318;
+      --neg-bg: #f8d7d4;
+      --base: #6b6b6b;
+      --pred: #003399;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 18px 24px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 650;
+      letter-spacing: 0.02em;
+    }
+    header p {
+      margin: 6px 0 0;
+      font-size: 13px;
+      opacity: 0.85;
+    }
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+    .search {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 12px;
+      margin-bottom: 20px;
+    }
+    input[type="text"] {
+      flex: 1;
+      min-width: 180px;
+      border: 1px solid #ccc;
+      padding: 10px 12px;
+      font-size: 15px;
+    }
+    button {
+      border: 0;
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 16px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #fff;
+      color: var(--navy);
+      border: 1px solid var(--navy);
+    }
+    button:hover { filter: brightness(1.08); }
+    .error {
+      color: var(--neg);
+      font-size: 14px;
+      margin: 8px 0 0;
+      display: none;
+    }
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 20px 24px;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    .hero.no-image { grid-template-columns: 1fr; text-align: center; }
+    .hero-copy { text-align: left; }
+    .hero.no-image .hero-copy { text-align: center; }
+    .hero img {
+      width: 160px;
+      height: 160px;
+      object-fit: contain;
+      background: #f3f3f1;
+    }
+    .hero .label {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .hero .pred {
+      font-size: 56px;
+      font-weight: 650;
+      line-height: 1.05;
+      color: var(--pred);
+      margin: 6px 0 4px;
+    }
+    .hero .meta {
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .hero .name {
+      margin-top: 10px;
+      font-size: 15px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 16px 18px 8px;
+    }
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 650;
+    }
+    .wf-row {
+      display: grid;
+      grid-template-columns: minmax(140px, 28%) 1fr 72px;
+      gap: 10px;
+      align-items: center;
+      padding: 7px 0;
+      border-top: 1px solid #f0f0f0;
+    }
+    .wf-label .n { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .wf-label .v { font-size: 12px; color: var(--muted); }
+    .info {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 1px solid #9aa;
+      color: #667;
+      font-size: 10px;
+      font-weight: 700;
+      font-style: normal;
+      cursor: help;
+      flex-shrink: 0;
+    }
+    .info .tip {
+      display: none;
+      position: absolute;
+      left: 0;
+      top: calc(100% + 6px);
+      z-index: 5;
+      width: 260px;
+      padding: 8px 10px;
+      background: #1b1b1b;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 1.35;
+      text-align: left;
+    }
+    .info:hover .tip, .info:focus .tip { display: block; }
+    .track {
+      position: relative;
+      height: 22px;
+      background: #f3f3f1;
+    }
+    .bar {
+      position: absolute;
+      top: 0;
+      height: 100%;
+    }
+    .bar.pos { background: var(--pos); }
+    .bar.neg { background: var(--neg); }
+    .mark {
+      position: absolute;
+      top: -3px;
+      width: 3px;
+      height: 28px;
+      background: var(--ink);
+    }
+    .mark.pred { background: var(--pred); width: 4px; }
+    .delta {
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      text-align: right;
+    }
+    .delta.pos { color: var(--pos); }
+    .delta.neg { color: var(--neg); }
+    .legend {
+      display: flex;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 12px 0 8px;
+    }
+    .swatch { display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: middle; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Ease-of-assembly explanation</h1>
+    <p>Look up a test product by IKEA id. Bars show how each feature moved the prediction from the average.</p>
+  </header>
+  <main>
+    <form class="search" id="form">
+      <input type="text" id="idInput" placeholder="Product id (e.g. s49518968)" autocomplete="off" />
+      <button type="submit">Explain</button>
+      <button type="button" class="secondary" id="randomBtn">Random id</button>
+    </form>
+    <p class="error" id="error"></p>
+
+    <section id="result" class="hidden">
+      <div class="hero no-image" id="hero">
+        <img id="prodImg" alt="" class="hidden" />
+        <div class="hero-copy">
+          <div class="label">Predicted ease</div>
+          <div class="pred" id="predValue">—</div>
+          <div class="meta" id="predMeta"></div>
+          <div class="name" id="prodName"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Why this score</h2>
+        <div class="legend">
+          <span><i class="swatch" style="background:var(--pos)"></i>easier</span>
+          <span><i class="swatch" style="background:var(--neg)"></i>harder</span>
+          <span>Gray line = running total · navy = prediction</span>
+        </div>
+        <div id="waterfall"></div>
+      </div>
+    </section>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    function fmtEase(x) {
+      return Number(x).toFixed(2);
+    }
+    function fmtDelta(x) {
+      const n = Number(x);
+      const s = (n >= 0 ? "+" : "") + n.toFixed(3);
+      return s;
+    }
+
+    function renderWaterfall(data) {
+      const steps = [];
+      let run = data.base_value;
+      steps.push({ kind: "base", name: "Average prediction", value: "", shap: 0, start: run, end: run, description: "Model’s baseline (mean) prediction before this product’s features are applied." });
+      for (const f of data.top) {
+        steps.push({
+          kind: f.shap >= 0 ? "pos" : "neg",
+          name: f.name,
+          value: f.value,
+          shap: f.shap,
+          start: run,
+          end: run + f.shap,
+          description: f.description || "",
+        });
+        run += f.shap;
+      }
+      steps.push({
+        kind: data.others.shap >= 0 ? "pos" : "neg",
+        name: "others",
+        value: data.others.n + " remaining features",
+        shap: data.others.shap,
+        start: run,
+        end: run + data.others.shap,
+        description: data.others.description || "",
+      });
+      run += data.others.shap;
+      steps.push({
+        kind: "pred",
+        name: "Predicted ease",
+        value: data.clipped ? "clipped to [1, 5] for submission" : "",
+        shap: 0,
+        start: data.prediction_raw,
+        end: data.prediction_raw,
+        description: "Final model score for this product, 1–5 (higher = easier).",
+      });
+
+      const xs = steps.flatMap((s) => [s.start, s.end]);
+      const pad = 0.08;
+      let lo = Math.min(...xs) - pad;
+      let hi = Math.max(...xs) + pad;
+      const pct = (x) => ((x - lo) / (hi - lo)) * 100;
+
+      const root = $("waterfall");
+      root.innerHTML = "";
+      for (const s of steps) {
+        const row = document.createElement("div");
+        row.className = "wf-row";
+        const label = document.createElement("div");
+        label.className = "wf-label";
+        label.innerHTML = `<div class="n"><span class="nm"></span></div><div class="v"></div>`;
+        label.querySelector(".nm").textContent = s.name;
+        if (s.description) {
+          const info = document.createElement("span");
+          info.className = "info";
+          info.tabIndex = 0;
+          info.innerHTML = `i<span class="tip"></span>`;
+          info.querySelector(".tip").textContent = s.description;
+          label.querySelector(".n").appendChild(info);
+        }
+        label.querySelector(".v").textContent = s.value;
+        const track = document.createElement("div");
+        track.className = "track";
+        if (s.kind === "base" || s.kind === "pred") {
+          const mark = document.createElement("div");
+          mark.className = "mark" + (s.kind === "pred" ? " pred" : "");
+          mark.style.left = `calc(${pct(s.end)}% - 1px)`;
+          track.appendChild(mark);
+        } else {
+          const a = Math.min(s.start, s.end);
+          const b = Math.max(s.start, s.end);
+          const bar = document.createElement("div");
+          bar.className = "bar " + s.kind;
+          bar.style.left = pct(a) + "%";
+          bar.style.width = Math.max(pct(b) - pct(a), 0.4) + "%";
+          track.appendChild(bar);
+          const tick = document.createElement("div");
+          tick.className = "mark";
+          tick.style.left = `calc(${pct(s.end)}% - 1px)`;
+          tick.style.opacity = "0.35";
+          track.appendChild(tick);
+        }
+        const delta = document.createElement("div");
+        delta.className = "delta";
+        if (s.kind === "base" || s.kind === "pred") {
+          delta.textContent = fmtEase(s.end);
+          delta.style.color = s.kind === "pred" ? "var(--pred)" : "var(--muted)";
+          delta.style.fontWeight = s.kind === "pred" ? "700" : "500";
+        } else {
+          delta.textContent = fmtDelta(s.shap);
+          delta.classList.add(s.shap >= 0 ? "pos" : "neg");
+        }
+        row.append(label, track, delta);
+        root.appendChild(row);
+      }
+    }
+
+    function show(data) {
+      $("error").style.display = "none";
+      $("result").classList.remove("hidden");
+      $("idInput").value = data.id;
+      $("predValue").textContent = fmtEase(data.prediction);
+      $("predMeta").textContent = `id ${data.id} · ${data.type} · ${data.top_category}`;
+      $("prodName").textContent = data.name || "";
+      const img = $("prodImg");
+      const hero = $("hero");
+      if (data.image_url) {
+        img.src = data.image_url;
+        img.alt = data.name || data.id;
+        img.classList.remove("hidden");
+        hero.classList.remove("no-image");
+      } else {
+        img.removeAttribute("src");
+        img.classList.add("hidden");
+        hero.classList.add("no-image");
+      }
+      renderWaterfall(data);
+    }
+
+    function fail(msg) {
+      $("error").textContent = msg;
+      $("error").style.display = "block";
+    }
+
+    async function fetchExplain(url) {
+      const res = await fetch(url);
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.detail || res.statusText);
+      return body;
+    }
+
+    $("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = $("idInput").value.trim();
+      if (!id) return fail("Enter a product id.");
+      try {
+        show(await fetchExplain("/api/item?id=" + encodeURIComponent(id)));
+      } catch (err) {
+        fail(err.message);
+      }
+    });
+
+    $("randomBtn").addEventListener("click", async () => {
+      try {
+        show(await fetchExplain("/api/random"));
+      } catch (err) {
+        fail(err.message);
+      }
+    });
+  </script>
+</body>
+</html>
